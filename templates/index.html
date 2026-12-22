@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konspekt-manager</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Literata:opsz@7..72&family=Neucha&family=Roboto+Mono&display=swap" rel="stylesheet">
+</head>
+<body class="theme-light">
+
+<!-- ============ БОКОВАЯ ПАНЕЛЬ ============ -->
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="logo">📚 <b>Konspekt</b>-manager</div>
+    <button id="btn-theme" title="Сменить тему приложения">🌙</button>
+  </div>
+
+  <div class="sb-search">
+    <input id="search-input" type="text" placeholder="🔍 Поиск по конспектам…" autocomplete="off">
+    <div id="search-results" class="search-pop hidden"></div>
+  </div>
+
+  <div class="sb-fav-row">
+    <button id="btn-favorites" class="fav-btn">⭐ Избранное</button>
+  </div>
+
+  <div class="sb-section-title">Блокноты
+    <button id="btn-add-notebook" title="Новый блокнот">＋</button>
+  </div>
+  <nav id="notebook-list" class="tree"><!-- рендер JS --></nav>
+</aside>
+
+<!-- ============ ОБЛАСТЬ КОНСПЕКТА ============ -->
+<main id="main">
+
+  <!-- Приветственный экран -->
+  <section id="welcome">
+    <div class="welcome-card">
+      <div style="font-size:56px">📚</div>
+      <h1>Konspekt-manager</h1>
+      <p>Выберите конспект слева или создайте новый блокнот.<br>
+         Гибрид OneNote и Notion: rich-редактор, стили листа, режим книги.</p>
+    </div>
+  </section>
+
+  <!-- Панель стиля блокнота -->
+  <section id="style-bar" class="hidden">
+    <span class="sb-label">Лист:</span>
+    <div class="style-switch" id="sheet-styles">
+      <button data-style="blank"  title="Чистый белый лист">⬜</button>
+      <button data-style="dark"   title="Тёмный минимализм">⬛</button>
+      <button data-style="lined"  title="В линейку">📄</button>
+      <button data-style="grid"   title="В клетку">🔲</button>
+      <button data-style="paper"  title="Пергамент">📜</button>
+    </div>
+    <span class="sb-label">Режим:</span>
+    <div class="style-switch" id="view-modes">
+      <button data-mode="scroll" title="Классический скролл">⇕ Скролл</button>
+      <button data-mode="book"   title="Режим книги (перелистывание)">📖 Книга</button>
+    </div>
+    <span class="spacer"></span>
+    <button id="btn-export-html" class="ghost-btn" title="Сохранить как HTML">⬇ HTML</button>
+    <button id="btn-export-pdf" class="ghost-btn" title="Печать / Сохранить в PDF">🖨 PDF</button>
+  </section>
+
+  <!-- Шапка конспекта -->
+  <section id="page-header" class="hidden">
+    <input id="page-title" placeholder="Название конспекта…">
+    <div class="meta-row">
+      <span id="page-dates" class="dates"></span>
+      <button id="btn-fav-page" title="В избранное">☆</button>
+      <span id="tag-list" class="tags"></span>
+      <input id="tag-input" placeholder="+ тег" maxlength="24">
+      <span class="spacer"></span>
+      <span id="save-status" class="save-status"></span>
+    </div>
+  </section>
+
+  <!-- Панель форматирования -->
+  <section id="toolbar" class="hidden">
+    <select id="sel-block" title="Стиль абзаца">
+      <option value="p">Обычный текст</option>
+      <option value="h1">Заголовок H1</option>
+      <option value="h2">Заголовок H2</option>
+      <option value="h3">Заголовок H3</option>
+      <option value="pre">Блок кода</option>
+    </select>
+    <select id="sel-font" title="Шрифт">
+      <option value="">Шрифт…</option>
+      <option value="'Segoe UI', sans-serif">Без засечек</option>
+      <option value="'Literata', serif">С засечками</option>
+      <option value="'Roboto Mono', monospace">Моноширинный</option>
+      <option value="'Caveat', cursive">Рукописный</option>
+      <option value="'Neucha', cursive">Черновик</option>
+    </select>
+    <select id="sel-size" title="Размер шрифта">
+      <option value="">Размер…</option>
+      <option value="1">12</option><option value="3">16</option>
+      <option value="4">18</option><option value="5">24</option>
+      <option value="6">32</option><option value="7">48</option>
+    </select>
+    <i class="sep"></i>
+    <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
+    <button data-cmd="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
+    <button data-cmd="underline" title="Подчёркнутый (Ctrl+U)"><u>Ч</u></button>
+    <button data-cmd="strikeThrough" title="Зачёркнутый"><s>З</s></button>
+    <label class="color-pick" title="Цвет шрифта">A<input type="color" id="ink-color" value="#d6336c"></label>
+    <i class="sep"></i>
+
+    <div class="dropdown">
+      <button id="btn-marker" title="Текстовый маркер">🖍</button>
+      <div class="drop-menu hidden" id="marker-menu">
+        <span class="dm-title">Маркеры</span>
+        <div class="swatches" id="swatch-pastel"></div>
+        <span class="dm-title">Яркие</span>
+        <div class="swatches" id="swatch-bright"></div>
+        <button id="marker-clear" class="mini">✕ Убрать выделение</button>
+      </div>
+    </div>
+
+    <i class="sep"></i>
+    <button data-cmd="insertUnorderedList" title="Маркированный список">•≡</button>
+    <button data-cmd="insertOrderedList" title="Нумерованный список">1≡</button>
+    <button id="btn-checklist" title="Чек-лист">☑</button>
+    <i class="sep"></i>
+    <button id="btn-table" title="Вставить таблицу">⊞</button>
+    <div class="dropdown">
+      <button id="btn-tblmenu" title="Работа с таблицей">⊟▾</button>
+      <div class="drop-menu hidden" id="tbl-menu">
+        <button class="mi" data-t="row+">＋ Строка снизу</button>
+        <button class="mi" data-t="row-">－ Удалить строку</button>
+        <button class="mi" data-t="col+">＋ Столбец справа</button>
+        <button class="mi" data-t="col-">－ Удалить столбец</button>
+        <span class="dm-title">Заливка ячейки</span>
+        <div class="swatches" id="swatch-cell"></div>
+      </div>
+    </div>
+    <i class="sep"></i>
+    <button id="btn-callout" title="Врезка (важное правило/определение)">❝ Врезка</button>
+    <button id="btn-image" title="Вставить изображение с компьютера">🖼</button>
+    <input type="file" id="file-image" accept="image/*" hidden>
+    <button id="btn-del-img" title="Удалить выбранную картинку" class="hidden">🗑 картинку</button>
+  </section>
+
+  <!-- Область листа (скролл-режим) -->
+  <section id="sheet-wrap" class="hidden">
+    <div id="sheet" class="sheet style-blank">
+      <div id="editor" contenteditable="true" spellcheck="false"
+           data-placeholder="Начните писать конспект… Перетаскивайте сюда картинки."></div>
+    </div>
+  </section>
+
+  <!-- Режим книги -->
+  <section id="book-wrap" class="hidden">
+    <button class="page-turn left" id="turn-prev" title="Назад (←)">‹</button>
+    <div class="book-stage">
+      <div id="book-sheet" class="sheet style-blank book-page">
+        <div id="book-content" class="book-content"></div>
+        <div class="page-num" id="book-pagenum"></div>
+      </div>
+    </div>
+    <button class="page-turn right" id="turn-next" title="Вперёд (→)">›</button>
+    <div id="book-hint" class="book-hint"></div>
+  </section>
+
+</main>
+
+<!-- Модальное окно создания блокнота -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="modal-title">Новый блокнот</h3>
+    <label>Название <input id="m-name" type="text" placeholder="Например, Алгебра"></label>
+    <label>Иконка
+      <select id="m-icon">
+        <option>📘</option><option>📕</option><option>📗</option><option>📙</option>
+        <option>📓</option><option>🧮</option><option>⚗️</option><option>🌍</option>
+        <option>💻</option><option>🎨</option><option>🎵</option><option>🧠</option>
+      </select>
+    </label>
+    <label>Цвет обложки <input id="m-color" type="color" value="#4f8cff"></label>
+    <div class="modal-actions">
+      <button id="m-cancel" class="ghost-btn">Отмена</button>
+      <button id="m-ok" class="primary-btn">Создать</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
