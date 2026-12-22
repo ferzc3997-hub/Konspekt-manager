@@ -48,6 +48,25 @@ konspekt-manager/
 
 Требуется Python 3.10+.
 
+### Шаг 0 — скачать проект с GitHub
+
+```bash
+git clone https://github.com/<ВАШ_ЛОГИН>/konspekt-manager.git
+cd konspekt-manager
+```
+
+(или кнопка **Code → Download ZIP** на странице репозитория, затем распаковать и
+`cd` в папку проекта). Если вы только создаёте репозиторий локально:
+
+```bash
+git init && git add . && git commit -m "Konspekt-manager MVP"
+git branch -M main
+git remote add origin https://github.com/<ВАШ_ЛОГИН>/konspekt-manager.git
+git push -u origin main
+```
+
+### Шаг 1+ — установка зависимостей и запуск
+
 ```bash
 # 1. (рекомендуется) виртуальное окружение
 python -m venv .venv
