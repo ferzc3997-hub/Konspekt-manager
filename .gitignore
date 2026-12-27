@@ -1,6 +1,5 @@
-konspekt.db
-server.log
 __pycache__/
 .venv/
+konspekt.db
 uploads/*
 !uploads/.gitkeep
