@@ -10,82 +10,89 @@
 </head>
 <body class="theme-light">
 
-<!-- ============ БОКОВАЯ ПАНЕЛЬ ============ -->
+<!-- ===== БОКОВАЯ ПАНЕЛЬ ===== -->
 <aside id="sidebar">
   <div class="sb-header">
-    <div class="logo">📚 <b>Konspekt</b>-manager</div>
-    <button id="btn-theme" title="Сменить тему приложения">🌙</button>
+    <div class="logo">📚 <b>Konspekt</b><span>-manager</span></div>
+    <span class="sb-head-btns">
+      <button id="btn-collapse" title="Свернуть панель">⟨</button>
+      <button id="btn-theme" title="Сменить тему">🌙</button>
+    </span>
   </div>
 
   <div class="sb-search">
-    <input id="search-input" type="text" placeholder="🔍 Поиск по конспектам…" autocomplete="off">
+    <input id="search-input" type="text" placeholder="🔍 Поиск…  (Ctrl+K)" autocomplete="off">
     <div id="search-results" class="search-pop hidden"></div>
   </div>
 
-  <div class="sb-fav-row">
-    <button id="btn-favorites" class="fav-btn">⭐ Избранное</button>
+  <div class="sb-views">
+    <button data-view="tree" class="on" title="Дерево блокнотов">📚 Блокноты</button>
+    <button data-view="fav" title="Избранные конспекты">⭐ Избранное</button>
+    <button data-view="recent" title="Недавно изменённые">🕘 Недавние</button>
   </div>
 
-  <div class="sb-section-title">Блокноты
-    <button id="btn-add-notebook" title="Новый блокнот">＋</button>
+  <div class="sb-tools">
+    <select id="list-sort" class="hidden" title="Сортировка списка">
+      <option value="date">Сначала новые</option>
+      <option value="name">По названию</option>
+    </select>
+    <button id="btn-add-notebook" class="sb-add" title="Новый блокнот">＋ Блокнот</button>
+    <button id="btn-trash" class="sb-trash" title="Корзина (удалённое хранится 7 дней)">🗑<span id="trash-count" class="badge hidden"></span></button>
   </div>
-  <nav id="notebook-list" class="tree"><!-- рендер JS --></nav>
+
+  <nav id="notebook-list" class="tree"></nav>
+  <div class="sb-hint">Ctrl+K — поиск · Ctrl+S — сохранить · перетаскивай конспекты мышью</div>
 </aside>
+<div id="sb-backdrop"></div>
+<button id="btn-expand" title="Показать панель">☰</button>
 
-<!-- ============ ОБЛАСТЬ КОНСПЕКТА ============ -->
+<!-- ===== ОБЛАСТЬ КОНСПЕКТА ===== -->
 <main id="main">
 
-  <!-- Приветственный экран -->
-  <section id="welcome">
-    <div class="welcome-card">
-      <div style="font-size:56px">📚</div>
-      <h1>Konspekt-manager</h1>
-      <p>Выберите конспект слева или создайте новый блокнот.<br>
-         Гибрид OneNote и Notion: rich-редактор, стили листа, режим книги.</p>
+  <section id="empty" class="hidden">
+    <div class="empty-card">
+      <div class="empty-ico">✍️</div>
+      <h2>Тетради пока пустые</h2>
+      <p>Создай первый блокнот — предмет, цвет обложки и иконку можно выбрать.</p>
+      <button id="btn-empty-create" class="primary-btn">＋ Создать блокнот</button>
     </div>
   </section>
 
-  <!-- Панель стиля блокнота -->
-  <section id="style-bar" class="hidden">
-    <span class="sb-label">Лист:</span>
-    <div class="style-switch" id="sheet-styles">
-      <button data-style="blank"  title="Чистый белый лист">⬜</button>
-      <button data-style="dark"   title="Тёмный минимализм">⬛</button>
-      <button data-style="lined"  title="В линейку">📄</button>
-      <button data-style="grid"   title="В клетку">🔲</button>
-      <button data-style="paper"  title="Пергамент">📜</button>
-    </div>
-    <span class="sb-label">Режим:</span>
-    <div class="style-switch" id="view-modes">
-      <button data-mode="scroll" title="Классический скролл">⇕ Скролл</button>
-      <button data-mode="book"   title="Режим книги (перелистывание)">📖 Книга</button>
-    </div>
+  <section id="topbar" class="hidden">
+    <span id="crumb" class="crumb"></span>
     <span class="spacer"></span>
-    <button id="btn-export-html" class="ghost-btn" title="Сохранить как HTML">⬇ HTML</button>
-    <button id="btn-export-pdf" class="ghost-btn" title="Печать / Сохранить в PDF">🖨 PDF</button>
+    <div class="style-switch" id="sheet-styles">
+      <button data-style="blank" title="Чистый лист">⬜</button>
+      <button data-style="dark" title="Тёмный лист">⬛</button>
+      <button data-style="lined" title="В линейку">📄</button>
+      <button data-style="grid" title="В клетку">🔲</button>
+      <button data-style="paper" title="Пергамент">📜</button>
+    </div>
+    <div class="style-switch" id="view-modes">
+      <button data-mode="scroll" title="Скролл">⇕</button>
+      <button data-mode="book" title="Режим книги">📖</button>
+    </div>
+    <button id="btn-export-html" class="ghost-btn" title="Скачать HTML">⬇ HTML</button>
+    <button id="btn-export-pdf" class="ghost-btn" title="Печать / PDF">🖨 PDF</button>
   </section>
 
-  <!-- Шапка конспекта -->
   <section id="page-header" class="hidden">
     <input id="page-title" placeholder="Название конспекта…">
     <div class="meta-row">
-      <span id="page-dates" class="dates"></span>
       <button id="btn-fav-page" title="В избранное">☆</button>
       <span id="tag-list" class="tags"></span>
       <input id="tag-input" placeholder="+ тег" maxlength="24">
       <span class="spacer"></span>
+      <span id="word-count" class="dates"></span>
+      <span id="page-dates" class="dates"></span>
       <span id="save-status" class="save-status"></span>
     </div>
   </section>
 
-  <!-- Панель форматирования -->
   <section id="toolbar" class="hidden">
     <select id="sel-block" title="Стиль абзаца">
-      <option value="p">Обычный текст</option>
-      <option value="h1">Заголовок H1</option>
-      <option value="h2">Заголовок H2</option>
-      <option value="h3">Заголовок H3</option>
-      <option value="pre">Блок кода</option>
+      <option value="p">Текст</option><option value="h1">H1</option>
+      <option value="h2">H2</option><option value="h3">H3</option><option value="pre">Код</option>
     </select>
     <select id="sel-font" title="Шрифт">
       <option value="">Шрифт…</option>
@@ -95,31 +102,26 @@
       <option value="'Caveat', cursive">Рукописный</option>
       <option value="'Neucha', cursive">Черновик</option>
     </select>
-    <select id="sel-size" title="Размер шрифта">
+    <select id="sel-size" title="Размер">
       <option value="">Размер…</option>
-      <option value="1">12</option><option value="3">16</option>
-      <option value="4">18</option><option value="5">24</option>
-      <option value="6">32</option><option value="7">48</option>
+      <option value="1">12</option><option value="3">16</option><option value="4">18</option>
+      <option value="5">24</option><option value="6">32</option><option value="7">48</option>
     </select>
     <i class="sep"></i>
     <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
     <button data-cmd="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
     <button data-cmd="underline" title="Подчёркнутый (Ctrl+U)"><u>Ч</u></button>
     <button data-cmd="strikeThrough" title="Зачёркнутый"><s>З</s></button>
-    <label class="color-pick" title="Цвет шрифта">A<input type="color" id="ink-color" value="#d6336c"></label>
+    <label class="color-pick" title="Цвет чернил">A<input type="color" id="ink-color" value="#d6336c"></label>
     <i class="sep"></i>
-
     <div class="dropdown">
-      <button id="btn-marker" title="Текстовый маркер">🖍</button>
+      <button id="btn-marker" title="Маркер">🖍</button>
       <div class="drop-menu hidden" id="marker-menu">
-        <span class="dm-title">Маркеры</span>
-        <div class="swatches" id="swatch-pastel"></div>
-        <span class="dm-title">Яркие</span>
-        <div class="swatches" id="swatch-bright"></div>
-        <button id="marker-clear" class="mini">✕ Убрать выделение</button>
+        <span class="dm-title">Пастельные</span><div class="swatches" id="swatch-pastel"></div>
+        <span class="dm-title">Яркие</span><div class="swatches" id="swatch-bright"></div>
+        <button class="mi" id="marker-clear">✕ Убрать выделение</button>
       </div>
     </div>
-
     <i class="sep"></i>
     <button data-cmd="insertUnorderedList" title="Маркированный список">•≡</button>
     <button data-cmd="insertOrderedList" title="Нумерованный список">1≡</button>
@@ -127,66 +129,119 @@
     <i class="sep"></i>
     <button id="btn-table" title="Вставить таблицу">⊞</button>
     <div class="dropdown">
-      <button id="btn-tblmenu" title="Работа с таблицей">⊟▾</button>
+      <button id="btn-tblmenu" title="Операции с таблицей">⊟▾</button>
       <div class="drop-menu hidden" id="tbl-menu">
         <button class="mi" data-t="row+">＋ Строка снизу</button>
         <button class="mi" data-t="row-">－ Удалить строку</button>
         <button class="mi" data-t="col+">＋ Столбец справа</button>
         <button class="mi" data-t="col-">－ Удалить столбец</button>
-        <span class="dm-title">Заливка ячейки</span>
-        <div class="swatches" id="swatch-cell"></div>
+        <button class="mi" data-t="del">🗑 Удалить таблицу</button>
+        <span class="dm-title">Заливка ячейки</span><div class="swatches" id="swatch-cell"></div>
       </div>
     </div>
     <i class="sep"></i>
-    <button id="btn-callout" title="Врезка (важное правило/определение)">❝ Врезка</button>
-    <button id="btn-image" title="Вставить изображение с компьютера">🖼</button>
+    <button id="btn-callout" title="Врезка: правило / определение">❝ Врезка</button>
+    <button id="btn-image" title="Картинка с компьютера (или Ctrl+V / перетащи)">🖼</button>
     <input type="file" id="file-image" accept="image/*" hidden>
-    <button id="btn-del-img" title="Удалить выбранную картинку" class="hidden">🗑 картинку</button>
+    <button id="btn-del-img" class="hidden" title="Удалить выбранную картинку">🗑 картинку</button>
   </section>
 
-  <!-- Область листа (скролл-режим) -->
   <section id="sheet-wrap" class="hidden">
     <div id="sheet" class="sheet style-blank">
       <div id="editor" contenteditable="true" spellcheck="false"
-           data-placeholder="Начните писать конспект… Перетаскивайте сюда картинки."></div>
+           data-placeholder="Начни писать конспект… Картинки можно вставить через Ctrl+V или перетащить сюда."></div>
     </div>
   </section>
 
-  <!-- Режим книги -->
   <section id="book-wrap" class="hidden">
-    <button class="page-turn left" id="turn-prev" title="Назад (←)">‹</button>
+    <button class="page-turn" id="turn-prev" title="Назад (←)">‹</button>
     <div class="book-stage">
       <div id="book-sheet" class="sheet style-blank book-page">
         <div id="book-content" class="book-content"></div>
         <div class="page-num" id="book-pagenum"></div>
       </div>
     </div>
-    <button class="page-turn right" id="turn-next" title="Вперёд (→)">›</button>
+    <button class="page-turn" id="turn-next" title="Вперёд (→)">›</button>
     <div id="book-hint" class="book-hint"></div>
   </section>
-
 </main>
 
-<!-- Модальное окно создания блокнота -->
-<div id="modal" class="modal hidden">
+<!-- ===== КОРЗИНА ===== -->
+<aside id="trash-drawer">
+  <div class="td-head"><b>🗑 Корзина</b><button id="btn-trash-close" title="Закрыть">✕</button></div>
+  <p class="td-hint">Удалённое хранится 7 дней или до 30 записей. Можно вернуть.</p>
+  <div id="trash-list"></div>
+</aside>
+<div id="trash-backdrop"></div>
+
+<!-- ===== МОДАЛКИ ===== -->
+<div class="modal" id="modal-notebook">
   <div class="modal-box">
-    <h3 id="modal-title">Новый блокнот</h3>
-    <label>Название <input id="m-name" type="text" placeholder="Например, Алгебра"></label>
-    <label>Иконка
-      <select id="m-icon">
-        <option>📘</option><option>📕</option><option>📗</option><option>📙</option>
-        <option>📓</option><option>🧮</option><option>⚗️</option><option>🌍</option>
-        <option>💻</option><option>🎨</option><option>🎵</option><option>🧠</option>
-      </select>
-    </label>
-    <label>Цвет обложки <input id="m-color" type="color" value="#4f8cff"></label>
+    <h3 id="mn-title">Новый блокнот</h3>
+    <label class="m-label">Название<input id="m-name" type="text" placeholder="Например, Алгебра" maxlength="40"></label>
+    <div class="m-label">Иконка</div><div id="nb-icons" class="icon-grid"></div>
+    <div class="m-label">Цвет обложки</div><div id="nb-colors" class="color-row"></div>
     <div class="modal-actions">
-      <button id="m-cancel" class="ghost-btn">Отмена</button>
-      <button id="m-ok" class="primary-btn">Создать</button>
+      <button class="ghost-btn" data-close>Отмена</button>
+      <button class="primary-btn" id="mn-ok">Создать</button>
     </div>
   </div>
 </div>
 
+<div class="modal" id="modal-input">
+  <div class="modal-box">
+    <h3 id="mi-title">Название</h3>
+    <input id="mi-field" type="text" maxlength="60">
+    <div class="modal-actions">
+      <button class="ghost-btn" data-close>Отмена</button>
+      <button class="primary-btn" id="mi-ok">ОК</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-move">
+  <div class="modal-box">
+    <h3 id="mm-title">Переместить</h3>
+    <select id="mm-select"></select>
+    <div class="modal-actions">
+      <button class="ghost-btn" data-close>Отмена</button>
+      <button class="primary-btn" id="mm-ok">Переместить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-table">
+  <div class="modal-box">
+    <h3>Новая таблица</h3>
+    <div class="stepper-row">
+      <span>Строки</span>
+      <button class="st-btn" data-k="rows" data-d="-1">−</button><b id="mt-rows">3</b>
+      <button class="st-btn" data-k="rows" data-d="1">＋</button>
+    </div>
+    <div class="stepper-row">
+      <span>Столбцы</span>
+      <button class="st-btn" data-k="cols" data-d="-1">−</button><b id="mt-cols">3</b>
+      <button class="st-btn" data-k="cols" data-d="1">＋</button>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" data-close>Отмена</button>
+      <button class="primary-btn" id="mt-ok">Вставить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-confirm">
+  <div class="modal-box">
+    <h3>Удалить?</h3>
+    <p id="mc-text"></p>
+    <div class="modal-actions">
+      <button class="ghost-btn" data-close>Отмена</button>
+      <button class="danger-btn" id="mc-ok">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
 <script src="/static/js/app.js"></script>
 </body>
 </html>
